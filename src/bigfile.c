@@ -828,6 +828,10 @@ big_block_read(BigBlock * bb, BigBlockPtr * ptr, BigArray * array)
                 ex_eof,
                 "Reading beyond the block `%s` at (%d:%td)",
                 bb->basename, ptr->fileid, ptr->roffset * felsize);
+    if(toread == 0) {
+        free(chunkbuf);
+        return 0;
+    }
     fp = _big_file_open_a_file(bb->basename, ptr->fileid, "r", 1);
     RAISEIF(fp == NULL,
             ex_open,
@@ -871,7 +875,7 @@ big_block_read(BigBlock * bb, BigBlockPtr * ptr, BigArray * array)
         RAISEIF(0 != big_block_seek_rel(bb, ptr, chunk_size),
                 ex_blockseek,
                 NULL);
-        if(ptr->fileid != fileid) {
+        if(ptr->fileid != fileid && toread > 0) {
             fclose(fp);
             fp = _big_file_open_a_file(bb->basename, ptr->fileid, "r", 1);
             RAISEIF(fp == NULL,

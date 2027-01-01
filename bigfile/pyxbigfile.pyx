@@ -227,7 +227,10 @@ cdef class AttrSet:
         cdef CBigAttr * attr = big_block_lookup_attr(&self.bb.bb, name)
         if attr == NULL:
             raise KeyError("attr not found")
-        cdef numpy.ndarray result = numpy.empty(attr[0].nmemb, attr[0].dtype)
+        # Strings are stored with the type 'a', to tell them apart from arrays of 'S'.
+        # Recent numpy versions do not recognise 'a', but it was always an alias for 'S'.
+        npdtype = attr[0].dtype.decode().replace('a', 'S')
+        cdef numpy.ndarray result = numpy.empty(attr[0].nmemb, npdtype)
         if(0 != big_block_get_attr(&self.bb.bb, name, result.data, attr[0].dtype,
             attr[0].nmemb)):
             raise Error()

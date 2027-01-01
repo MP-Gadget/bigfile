@@ -16,12 +16,14 @@ jobs:
       OMP_NUM_THREADS: 1
       OMPI_MCA_rmaps_base_no_oversubscribe: 0
       OMPI_MCA_rmaps_base_oversubscribe: 1
+      # Open MPI 5 launches via PRRTE, which ignores the OMPI_MCA_rmaps settings above.
+      PRTE_MCA_rmaps_default_mapping_policy: ":oversubscribe"
       OMPI_MCA_mpi_yield_when_idle: 1
       OMPI_MCA_mpi_show_mca_params: 1
 
     defaults:
       run:
-        shell: bash -l {0}   # for conda.
+        shell: bash -el {0}   # -l for conda, -e to fail on any error.
     strategy:
       fail-fast: false
       matrix:

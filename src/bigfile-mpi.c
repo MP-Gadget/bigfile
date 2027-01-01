@@ -602,13 +602,19 @@ big_block_mpi_create_and_write(BigFile * bf,
      * zero for the other groups. Propagate the group sizes below, noting we use MPI_MAX */
     MPI_Allreduce(MPI_IN_PLACE, gsizes, seggrp->Ngroup, MPI_UNSIGNED_LONG, MPI_MAX, comm);
 
+    /* Groups with no data do not write a file, so leave them out of the header.*/
+    int Nfile = 0;
+    for(i = 0; i < seggrp->Ngroup; i++)
+        if(gsizes[i] > 0)
+            gsizes[Nfile++] = gsizes[i];
+
     BigBlock block = {0};
     if(ThisTask == 0) {
         /* Now we know the groups and segments, create the files*/
         size_t stringlen = strlen(bf->basename) + strnlen(blockname, 512) + 128;
         char * basename = (char *) malloc(stringlen);
         snprintf(basename, stringlen, "%s/%s/", bf->basename, blockname);
-        rt = _big_block_create_internal(&block, basename, array->dtype, array->dims[1], seggrp->Ngroup, gsizes);
+        rt = _big_block_create_internal(&block, basename, array->dtype, array->dims[1], Nfile, gsizes);
         free(basename);
     }
 
